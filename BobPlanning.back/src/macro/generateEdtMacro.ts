@@ -41,7 +41,6 @@ export const generateEdtMacro = async (data: EdtMacroData) => {
       promo.Periode.sort((a: any, b: any) => new Date(a.DateDebutP).getTime() - new Date(b.DateDebutP).getTime());
     };
     if (promo.Name === "ADI1") {
-      console.log(promo.Periode[0].DateFinP);
       endPeriodeInitial = new Date(promo.Periode[0].DateFinP);
     }
   });

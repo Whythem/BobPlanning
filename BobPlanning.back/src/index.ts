@@ -8,6 +8,10 @@ import express, { Request, Response } from 'express';
 import * as mysql from 'mysql2';
 import getDBConfig from './database/getDBConfig';
 import path from 'path';
+<<<<<<< Updated upstream
+=======
+import { EdtMicro } from './types/EdtMicroData';
+>>>>>>> Stashed changes
 
 const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
