@@ -855,12 +855,409 @@ app.post('/generateDataEdtMicro', async (req: Request, res: Response) => {
   try {
     const { macro, maquette }: { macro: EdtMacroData; maquette: MaquetteData[] } = req.body;
 
-    const result = await generateDataEdtMicro(macro, maquette);
-    res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({ message: 'Erreur lors de la génération des données EdtMicro', error });
+      const result = await generateDataEdtMicro(macro);
+      res.status(200).json(result);
+    } catch (error) {
+      res
+        .status(500)
+        .json({
+          message: "Erreur lors de la génération des données EdtMicro",
+          error,
+        });
+    }
   }
+);
+
+/**
+ * @swagger
+ * /getSallesData:
+ *   get:
+ *     summary: Récupérer les données des salles
+ *     tags:
+ *       - Salles
+ *     description: Retourne toutes les données des salles disponibles.
+ *     responses:
+ *       200:
+ *         description: Une liste d'objets contenant les informations des salles
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: integer
+ *                     example: 1
+ *                   name:
+ *                     type: string
+ *                     example: "Salle 101"
+ *                   capacity:
+ *                     type: integer
+ *                     example: 30
+ *       500:
+ *         description: Une erreur est survenue
+ */
+app.get("/getSallesData", authJwt.verifyToken, (req, res) => {
+  pool.getConnection((err, connection) => {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    const sql = "SELECT * FROM Salles";
+    console.log("DB_HOST :", dbConfig.DB_HOST);
+    connection.query(sql, (error: any, results: any[]) => {
+      if (error) {
+        return res.status(500).json({ error: error.message });
+      }
+      res.json(results);
+    });
+    connection.release(); // Libérer la connexion après vérification
+  });
 });
+
+/**
+ * @swagger
+ * /setSallesData:
+ *   post:
+ *     summary: Ajouter une nouvelle salle
+ *     tags:
+ *       - Salles
+ *     description: Ajoute une nouvelle salle à la base de données.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 description: Le nom de la salle.
+ *                 example: "Salle 102"
+ *               capacity:
+ *                 type: integer
+ *                 description: La capacité maximale de la salle.
+ *                 example: 25
+ *     responses:
+ *       201:
+ *         description: Salle ajoutée avec succès.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Salle ajoutée avec succès"
+ *       500:
+ *         description: Erreur interne du serveur.
+ */
+app.post("/setSallesData", authJwt.verifyToken, (req, res) => {
+  pool.getConnection((err, connection) => {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    const { name, type, capacite } = req.body;
+    const sql = "INSERT INTO Salles (name, type, capacite) VALUES (?, ?, ?)";
+    connection.query(sql, [name, type, capacite], (error: any) => {
+      if (error) {
+        return res.status(500).json({ error: error.message });
+      }
+      res.status(201).json({ message: "Salle ajoutée avec succès" });
+    });
+    connection.release(); // Libérer la connexion après vérification
+  });
+});
+
+/**
+ * @swagger
+ * /updateSalle:
+ *   put:
+ *     summary: Mettre à jour une salle existante
+ *     tags:
+ *       - Salles
+ *     description: Met à jour les informations d'une salle spécifique.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               id:
+ *                 type: integer
+ *                 description: L'ID de la salle à mettre à jour.
+ *                 example: 1
+ *               name:
+ *                 type: string
+ *                 description: Le nouveau nom de la salle.
+ *                 example: "Salle Informatique"
+ *               capacity:
+ *                 type: integer
+ *                 description: La nouvelle capacité de la salle.
+ *                 example: 40
+ *     responses:
+ *       200:
+ *         description: Salle mise à jour avec succès.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Salle mise à jour avec succès"
+ *       404:
+ *         description: Salle non trouvée.
+ *       500:
+ *         description: Erreur interne du serveur.
+ */
+app.put("/updateSalle", authJwt.verifyToken, (req, res): void => {
+  const { id, name, capacite, type } = req.body;
+
+  if (!id || !name || !capacite || !type) {
+    res.status(400).json({ message: "Tous les champs sont requis." });
+    return;
+  }
+
+  pool.getConnection((err, connection) => {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+
+    const sql =
+      "UPDATE Salles SET name = ?, capacite = ?, type = ? WHERE id = ?";
+    connection.query(
+      sql,
+      [name, capacite, type, id],
+      (error: any, result: any) => {
+        if (error) {
+          console.error(error);
+          res.status(500).json({ error: error.message });
+          return;
+        }
+
+        const affectedRows = result.affectedRows;
+        if (affectedRows === 0) {
+          res
+            .status(404)
+            .json({ message: `Salle avec l'ID ${id} non trouvée` });
+          return;
+        }
+
+        res.json({ message: "Salle mise à jour avec succès" });
+      }
+    );
+    connection.release(); // Libérer la connexion après vérification
+  });
+});
+
+/**
+ * @swagger
+ * /deleteSalle:
+ *   delete:
+ *     summary: Supprimer une salle
+ *     tags:
+ *       - Salles
+ *     description: Supprime une salle spécifique de la base de données.
+ *     parameters:
+ *       - in: query
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: L'ID de la salle à supprimer.
+ *     responses:
+ *       200:
+ *         description: Salle supprimée avec succès.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "Salle supprimée avec succès"
+ *       404:
+ *         description: Salle non trouvée.
+ *       500:
+ *         description: Erreur interne du serveur.
+ */
+app.delete("/deleteSalle", authJwt.verifyToken, (req, res) => {
+  pool.getConnection((err, connection) => {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    const { id } = req.query;
+    const sql = "DELETE FROM Salles WHERE id = ?";
+
+    connection.query(sql, [id], (error: any, result: any) => {
+      if (error) {
+        return res.status(500).json({ error: error.message });
+      }
+
+      const affectedRows = Array.isArray(result)
+        ? result[0].affectedRows
+        : result.affectedRows;
+
+      if (affectedRows === 0) {
+        return res.status(404).json({ message: "Salle non trouvée" });
+      }
+
+      res.json({ message: "Salle supprimée avec succès" });
+    });
+    connection.release(); // Libérer la connexion après vérification
+  });
+});
+
+app.get('/getCourses', authJwt.verifyToken, (req, res) => {
+  const { promo } = req.query;
+
+  if (!promo) {
+    return res.status(400).json({ error: "Le paramètre 'promo' est requis" });
+  }
+
+  pool.getConnection((err, connection) => {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+
+    const sql = `SELECT * FROM Cours WHERE promo = ?`;
+
+    connection.query(sql, [promo], (error, results) => {
+      connection.release(); // Libérer la connexion après l'exécution de la requête
+
+      if (error) {
+        return res.status(500).json({ error: error.message });
+      }
+
+      if (results.length === 0) {
+        return res.status(404).json({ message: "Aucune matière trouvée pour cette promotion" });
+      }
+
+      res.json({ courses: results });
+    });
+  });
+});
+
+
+
+app.post('/setAllCourses', authJwt.verifyToken, (req, res) => {
+  console.log("Données reçues pour les matières :", req.body);
+
+  pool.getConnection((err, connection) => {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+
+    connection.beginTransaction((err) => {
+      if (err) {
+        connection.release();
+        return res.status(500).json({ error: err.message });
+      }
+
+      // Extraire la promo unique des cours
+      const promo = req.body.courses.length > 0 ? req.body.courses[0].promo : null;
+
+      if (!promo) {
+        connection.release();
+        return res.status(400).json({ error: "Aucune promotion fournie" });
+      }
+
+      // Supprimer les matières associées à cette promo
+      const deleteSql = `DELETE FROM Cours WHERE promo = ?`;
+
+      connection.query(deleteSql, [promo], (deleteErr) => {
+        if (deleteErr) {
+          return connection.rollback(() => {
+            connection.release();
+            res.status(500).json({ error: deleteErr.message });
+          });
+        }
+
+        // Insérer les nouvelles matières
+        const insertPromises = req.body.courses.map((cours: { promo: string; name: string; UE: string; Semestre: string; Periode: string; Prof: string; typeSalle: string; heure: string }) => {
+          return new Promise<void>((resolve, reject) => {
+            const sql = `INSERT INTO Cours (promo, name, UE, Semestre, Periode, Prof, typeSalle, heure)
+                          VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                          ON DUPLICATE KEY UPDATE 
+                          UE = VALUES(UE), Semestre = VALUES(Semestre), Periode = VALUES(Periode), 
+                          Prof = VALUES(Prof), typeSalle = VALUES(typeSalle), heure = VALUES(heure)`;
+
+            connection.query(sql,
+              [cours.promo, cours.name, cours.UE, cours.Semestre, cours.Periode, cours.Prof, cours.typeSalle, cours.heure],
+              (error) => {
+                if (error) {
+                  console.error("Erreur lors de l'insertion/mise à jour :", error);
+                  return reject(error);
+                }
+                resolve();
+              }
+            );
+          });
+        });
+
+        Promise.all(insertPromises)
+          .then(() => {
+            connection.commit((commitErr) => {
+              if (commitErr) {
+                return connection.rollback(() => {
+                  connection.release();
+                  res.status(500).json({ error: commitErr.message });
+                });
+              }
+              res.json({ message: 'Matières mises à jour avec succès pour la promo ' + promo });
+            });
+          })
+          .catch((error) => {
+            connection.rollback(() => {
+              res.status(500).json({ error: error.message });
+            });
+          })
+          .finally(() => {
+            connection.release();
+          });
+      });
+    });
+  });
+});
+
+
+app.post('/updateCourseProfessor', authJwt.verifyToken, (req, res) => {
+  console.log("Données reçues pour la mise à jour du professeur :", req.body);
+
+  pool.getConnection((err, connection) => {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+
+    const updatePromises = req.body.courses.map((cours: { promo: string; name: string; UE: string; Semestre: string; Periode: string; Prof: string; typeSalle: string; heure: string }) => {
+      return new Promise<void>((resolve, reject) => {
+        const sql = `UPDATE Cours SET Prof = ? WHERE name = ?`;
+
+        connection.query(sql, [cours.Prof, cours.name], (error) => {
+          if (error) {
+            console.error("Erreur lors de la mise à jour du professeur :", error);
+            return reject(error);
+          }
+          resolve();
+        });
+      });
+    });
+
+    Promise.all(updatePromises)
+      .then(() => {
+        res.json({ message: 'Professeurs mis à jour avec succès.' });
+      })
+      .catch((error) => {
+        res.status(500).json({ error: error.message });
+      })
+      .finally(() => {
+        connection.release(); // Libérer la connexion après exécution
+      });
+  });
+});
+
 
 // Start the server
 app.listen(PORT, () => {
