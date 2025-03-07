@@ -11,7 +11,7 @@ COPY package*.json ./
 RUN node -v && npm -v
 RUN npm i
 RUN rm dist -rf
-RUN npm run build --verbose || cp /root/.npm/_logs/*.log /home/bob/.npm/logs/
+RUN npm run build --verbose || cp /root/.npm/_logs/*.log /usr/src/app/logs/
 
 # Exposition du port de l'application
 EXPOSE 3000
