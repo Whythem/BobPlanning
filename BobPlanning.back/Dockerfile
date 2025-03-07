@@ -10,7 +10,6 @@ COPY package*.json ./
 # Installation des dépendances
 RUN node -v && npm -v
 RUN npm i
-RUN npm audit fix
 RUN npm run build --verbose || tail -n 20 /root/.npm/_logs/*.log
 
 # Exposition du port de l'application
