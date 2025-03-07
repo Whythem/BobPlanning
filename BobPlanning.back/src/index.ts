@@ -724,7 +724,8 @@ app.post("/generateEdtMacro", authJwt.verifyToken, async (req: Request, res: Res
 
       res.status(200).json({
         message: "Excel file generated and saved on the server",
-        fileUrl: `${process.env.VITE_RACINE_FETCHER_URL}/download/EdtMacro`,
+        // fileUrl: `${process.env.VITE_RACINE_FETCHER_URL}/download/EdtMacro`,
+        fileUrl: `http://10.40.150.2:23000/download/EdtMacro`,
       });
     } catch (error) {
       console.log(error);
