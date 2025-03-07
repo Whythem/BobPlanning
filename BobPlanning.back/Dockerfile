@@ -10,7 +10,7 @@ COPY package*.json ./
 # Installation des dépendances
 RUN node -v && npm -v
 RUN npm i
-RUN npm run build --verbose || tail -n 20 /root/.npm/_logs/*.log
+RUN npm run build --verbose || tail -n 20 /home/bob/.npm/_logs/*.log
 
 # Exposition du port de l'application
 EXPOSE 3000
