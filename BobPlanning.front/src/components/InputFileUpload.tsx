@@ -100,8 +100,6 @@ export default function InputFileUpload({ promoName, onFileUpload, uploadedFile,
         throw new Error('Erreur lors de l\'enregistrement des matières');
       }
 
-      const responseData = await response.json();
-
 
     } catch (error) {
       console.error("Erreur lors de l'enregistrement des matières :", error);
