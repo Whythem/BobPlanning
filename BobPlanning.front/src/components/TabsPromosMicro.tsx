@@ -130,10 +130,6 @@ export default function TabPromosMicro({ }: FullWidthTabsProps) {
 
   const handleMaquetteUpload = () => {
     setReloadData((prev) => !prev);
-    localStorage.setItem("selectedTab", value.toString()); // Sauvegarde l'onglet actuel
-    setTimeout(() => {
-      window.location.reload(); // Rafraîchit la page après une courte pause
-    }, 400);
   };
 
 
@@ -279,7 +275,7 @@ export default function TabPromosMicro({ }: FullWidthTabsProps) {
                   onClick={() => window.location.reload()}
                 >
                   <RestartAltIcon />
-
+                  
                 </IconButton>
               </Typography>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', flexDirection: 'column' }}>
