@@ -20,7 +20,7 @@ const TrueHome = () => {
                 <div className="tuto-container">
                     <div className="tuto-video">
                         { <ReactPlayer
-                            url='../../Vidéo Démo Projet AP5_Montage_V2.mp4'  // The relative path to the video in the public folder
+                            url='https://youtu.be/yM1WvkeM0qU'  // The relative path to the video in the public folder
                             playing={false}               // Autoplay video
                             loop={true}   
                         /> }
