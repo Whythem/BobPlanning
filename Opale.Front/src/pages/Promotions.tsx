@@ -4,7 +4,11 @@ import icPlus from '../assets/ic-plus.png'
 
 import PromoEditDialog from '../components/promotions/PromoEditDialog.jsx'
 import PromoAdjustDialog from '../components/promotions/PromoAdjustDialog.jsx'
+
 import CycleCard from '../components/promotions/cycles/CycleCard'
+
+import CycleCreateDialog from '../components/promotions/CycleCreateDialog'
+
 
 import {
     usePromotionCycles,
@@ -17,7 +21,12 @@ export default function Promotions() {
     const {
         cycles,
         setCycles,
-        addCycle,
+        loading,
+        error,
+        isCreateModalOpen,
+        openCreateModal,
+        closeCreateModal,
+        createCycleWithPromotions,
         removeCycle,
         renameCycle,
         removePromotion,
@@ -57,6 +66,8 @@ export default function Promotions() {
         <div className="promos">
             <div className="promos-header">
                 <h2 className="page-title">Promotions</h2>
+                {loading && <div className="loading-indicator">Chargement...</div>}
+                {error && <div className="error-message">{error}</div>}
             </div>
 
             <div className="promos-grid">
@@ -75,7 +86,7 @@ export default function Promotions() {
                 <button
                     type="button"
                     className="card add-cycle-card"
-                    onClick={addCycle}
+                    onClick={openCreateModal}
                     aria-label="Ajouter un cycle"
                     title="Ajouter un cycle"
                 >
@@ -114,6 +125,13 @@ export default function Promotions() {
                     onValidate={handleAdjustValidate}
                 />
             )}
+
+            {/* Modal de création de cycle */}
+            <CycleCreateDialog
+                isOpen={isCreateModalOpen}
+                onSubmit={createCycleWithPromotions}
+                onClose={closeCreateModal}
+            />
         </div>
     )
 }

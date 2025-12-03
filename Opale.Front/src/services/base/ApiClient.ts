@@ -1,6 +1,7 @@
 // HTTP Client using native fetch with enterprise patterns
 
 import { ApiResponse, ApiError, RequestConfig, DEFAULT_API_CONFIG } from './types'
+import { getTokenFromLocalStorage } from '../../constants/tokenStorage'
 
 class ApiClient {
   private baseUrl: string
@@ -26,6 +27,12 @@ class ApiClient {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
       ...config.headers,
+    }
+
+    // Add JWT token from localStorage if available
+    const token = getTokenFromLocalStorage()
+    if (token) {
+      headers['x-access-token'] = token
     }
 
     const requestOptions: RequestInit = {
