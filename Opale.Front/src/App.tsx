@@ -58,10 +58,7 @@ function AppLayout() {
 }
 
 export default function App() {
-    const { theme } = useTheme()
     return (
-
-
 
             <Routes>
                 <Route element={<AppLayout />}>
@@ -78,8 +75,6 @@ export default function App() {
                 </Route>
                 <Route path="/login" element={<Login/>} />
             </Routes>
-
-
 
     )
 }
