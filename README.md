@@ -1,6 +1,6 @@
 # 💎 OPALE PROJECT
 ## 📖 Presentation
-OPALE is a legacy project that helps JUNIA coordinators manage academic planning. 
+OPALE is a project aimed to help JUNIA coordinators manage academic planning. 
 
 It provides a complete solution to schedule and organize professors, students, and classrooms. The project is built around three main components: the database, the backend, and the frontend.
 
@@ -350,7 +350,7 @@ For updating lib installations, you can run --> `pip freeze > requirements.txt`
 
 ## 📙 CI/CD
 
-We have set up a CI/CD pipeline to automate the testing (and furthemore deployment) of our application.
+We have set up a CI/CD pipeline to automate the testing (and, later, deployment) of our application.
 
 ## 🔗 Usefull links:
 - [DrawSQL](https://drawsql.app/teams/opale-3/diagrams/opale-diagram?ref=embed) : for the database schema
